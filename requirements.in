@@ -1,0 +1,11 @@
+alembic
+fastapi
+psycopg[binary]
+sqlalchemy
+uvicorn
+
+# Test and quality tools
+httpx2
+mypy
+pytest
+ruff

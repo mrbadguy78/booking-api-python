@@ -1,0 +1,14 @@
+# Allow only what the image needs, so local secrets and Git metadata stay out.
+*
+!app
+!migrations
+!scripts
+!tests
+!alembic.ini
+!pyproject.toml
+!requirements.lock
+**/__pycache__
+**/*.py[cod]
+**/.env*
+**/*.pem
+**/*.key

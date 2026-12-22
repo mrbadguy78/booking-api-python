@@ -1,0 +1,68 @@
+x-app: &app
+  build: .
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+x-postgres: &postgres
+  image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+  healthcheck:
+    # -h forces TCP, which stays closed while the image initializes the cluster.
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  api:
+    <<: *app
+    environment:
+      DATABASE_URL: postgresql+psycopg://booking:${POSTGRES_PASSWORD:-booking-local-only}@db:5432/booking
+    ports:
+      # An empty APP_PORT lets Docker pick a free host port.
+      - "127.0.0.1:${APP_PORT:-}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=2)"
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-booking-local-only}
+      POSTGRES_DB: booking
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  tests:
+    <<: *app
+    profiles: [test]
+    environment:
+      TEST_DATABASE_URL: postgresql+psycopg://booking:booking-test-only@test-db:5432/booking_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+  test-db:
+    <<: *postgres
+    profiles: [test]
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking-test-only
+      POSTGRES_DB: booking_test
+    tmpfs:
+      - /var/lib/postgresql/data
+
+volumes:
+  db-data:
