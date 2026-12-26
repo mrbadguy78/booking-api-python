@@ -21,9 +21,7 @@ def conflicts_with(
     existing_start: datetime, existing_end: datetime, start: datetime, end: datetime
 ) -> bool:
     """Intervals are half-open: a booking may start when another one ends."""
-    starts_inside = existing_start <= start < existing_end
-    ends_inside = existing_start < end <= existing_end
-    return starts_inside or ends_inside
+    return start < existing_end and existing_start < end
 
 
 def create_reservation(session: Session, request: ReservationCreate) -> Reservation:
