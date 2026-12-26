@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+from httpx2 import Response
 
 DAY = "2030-01-15"
 
@@ -7,7 +8,7 @@ def at(time: str, offset: str = "Z") -> str:
     return f"{DAY}T{time}:00{offset}"
 
 
-def post(client: TestClient, start: str, end: str, room_id: int = 1, user_id: int = 1):
+def post(client: TestClient, start: str, end: str, room_id: int = 1, user_id: int = 1) -> Response:
     return client.post(
         "/reservations",
         json={"room_id": room_id, "user_id": user_id, "start": start, "end": end},

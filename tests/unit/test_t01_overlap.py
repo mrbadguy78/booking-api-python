@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -6,7 +6,7 @@ from app.reservations import conflicts_with
 
 
 def t(hour: int, minute: int = 0) -> datetime:
-    return datetime(2030, 1, 15, hour, minute, tzinfo=timezone.utc)
+    return datetime(2030, 1, 15, hour, minute, tzinfo=UTC)
 
 
 @pytest.mark.parametrize(
