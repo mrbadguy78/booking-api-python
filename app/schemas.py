@@ -45,6 +45,8 @@ class ReservationCreate(BaseModel):
     def check_interval(self) -> Self:
         if self.end <= self.start:
             raise ValueError("end must be after start")
+        if (self.end - self.start).total_seconds() > 120 * 60:
+            raise ValueError("reservation must not be longer than 120 minutes")
         return self
 
 

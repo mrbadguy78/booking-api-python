@@ -18,7 +18,7 @@ def post(client: TestClient, start: str, end: str, room_id: int = 1, user_id: in
 def test_rejected_overlap_stores_nothing(client: TestClient) -> None:
     assert post(client, at("10:00"), at("11:00")).status_code == 201
 
-    enclosing = post(client, at("09:00"), at("12:00"), user_id=2)
+    enclosing = post(client, at("09:30"), at("11:30"), user_id=2)
     equal = post(client, at("10:00"), at("11:00"), user_id=2)
 
     assert enclosing.status_code == 409
@@ -31,7 +31,7 @@ def test_offsets_are_instants(client: TestClient) -> None:
     first = post(client, at("12:00", "+02:00"), at("13:00", "+02:00"))
     assert first.status_code == 201
 
-    enclosing = post(client, at("04:00", "-05:00"), at("07:00", "-05:00"), user_id=2)
+    enclosing = post(client, at("04:30", "-05:00"), at("06:30", "-05:00"), user_id=2)
 
     assert enclosing.status_code == 409
     assert client.get("/reservations/2").status_code == 404
